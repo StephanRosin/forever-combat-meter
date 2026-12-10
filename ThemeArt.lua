@@ -138,6 +138,14 @@ function ThemeArt.FrameWidth()
     return art and art.frame and ns.Border.Snap(art.frameSize, 1) or 0
 end
 
+-- How much taller and narrower inside a window grows for its frame: none
+-- where the frame lies in the padding (Classic 2.0).
+function ThemeArt.FrameGrowth()
+    local art = ns.Themes.Spec(ns.Settings.Get("theme")).art
+    if art and art.frameInPadding then return 0 end
+    return ThemeArt.FrameWidth()
+end
+
 local function placeFrame(f, box, art)
     for _, s in ipairs(box.frame) do s:SetShown(art.frame ~= nil) end
     if not art.frame then return 0 end

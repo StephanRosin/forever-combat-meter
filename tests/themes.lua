@@ -309,7 +309,8 @@ return function(ns, M, check, section)
             check(id .. ": same width as Classic", f:GetWidth(), classicW)
             -- A frame inside the edge takes its width above and below: as tall
             -- on screen as when it lay outside.
-            check(id .. ": same height as Classic (and its frame)", f:GetHeight(), classicH + 2 * fw)
+            check(id .. ": same height as Classic (and its frame)", f:GetHeight(),
+                classicH + (Themes.Spec(id).art.frameInPadding and 0 or 2 * fw))
             -- A framed theme's frame (Goblin) runs round the outside,
             -- its ornaments on its corners: nothing else goes out.
             local frame = Themes.Spec(id).art.frame and ns.Border.Snap(Themes.Spec(id).art.frameSize, 1) or 0
@@ -493,7 +494,7 @@ return function(ns, M, check, section)
     -- Classic 2.0 (LibForeverThemes 14): Goblin's frame and corners, the slate
     -- title band stretched over the whole header, the theme's own icons.
     Themes.Switch("CLASSIC2")
-    local inset2 = ns.Border.Extent({ style = S("borderStyle"), size = S("borderSize") }) + 6
+    local inset2 = ns.Border.Extent({ style = S("borderStyle"), size = S("borderSize") }) + 4   -- ring, frame in the padding
     check("classic 2.0: fonts", S("headerFont") .. "/" .. S("nameFont") .. "/" .. S("valueFont"),
         "Friz Quadrata/Friz Quadrata/Friz Quadrata")
     -- Stored gold; drawn in the library's GOLD accent (the game's gold), as every colour's accent paints the title.
@@ -504,8 +505,8 @@ return function(ns, M, check, section)
     check("classic 2.0: its bar", S("barTexture") .. " " .. file({ _texture = ns.Media.Path("statusbar", S("barTexture")) }),
         "FCM Classic2 Classic2Bar")
     check("classic 2.0: slate backdrop, untinted", back() .. " " .. vertex(), "Classic2Back 1/1/1/1")
-    check("classic 2.0: gold frame 6 wide inside the edge", box.frame[1]:IsShown() and file(box.frame[1]) .. " "
-        .. box.frame[1]._points.BOTTOMRIGHT[4], "Classic2Frame -6")
+    check("classic 2.0: gold frame 4 wide, in the padding", box.frame[1]:IsShown() and file(box.frame[1]) .. " "
+        .. box.frame[1]._points.BOTTOMRIGHT[4], "Classic2Frame -4")
     check("classic 2.0: banner stretched over the header inside the ring", file(box.banner) .. " " .. box.banner._h
         .. " " .. tostring(box.banner:GetHorizTile()), "Classic2Banner " .. (f.header:GetHeight() - inset2) .. " false")
     check("classic 2.0: no banner ends", box.ends[1]:IsShown(), false)
@@ -519,7 +520,7 @@ return function(ns, M, check, section)
         end
         return n
     end
-    check("classic 2.0: four large corners, 22", corners("Classic2CornerLarge", 22), 4)
+    check("classic 2.0: four large corners, 15", corners("Classic2CornerLarge", 15), 4)
     check("classic 2.0: faint filigree low in the window", box.watermark:IsShown() and file(box.watermark) .. " "
         .. box.watermark._vertex[4], "Classic2Watermark 0.35")
     -- A pixel smaller buttons keep the title whole at the default width.

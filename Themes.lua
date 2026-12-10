@@ -157,7 +157,10 @@ Themes.SPECS = Lib.Specs({
             bgMode = "SOLID", bgColor = { 0, 0, 0 }, bgAlpha = 0, shadowEnabled = true, shadowAlpha = 60,
             shadowSize = 8, headerColor = { 1, 0.82, 0 }, nameColor = { 0.96, 0.93, 0.86 },
             valueColor = { 0.96, 0.93, 0.86 } },
-        art = { ornamentSize = 12, ornamentInset = 0, line = { 0.55, 0.4, 0.16, 0.6 } },
+        -- The frame only as wide as the padding and lying in it: a window keeps
+        -- the size it has under every other theme (stacked windows stay apart).
+        art = { ornamentSize = 12, ornamentInset = 0, line = { 0.55, 0.4, 0.16, 0.6 }, frameSize = 4,
+            frameInPadding = true },
     },
 }, true) -- the HD themes too, each from its base theme's part here
 -- Glass HD is there to show its glass: the dark fill over it at 60 % (Glass: 90 %).

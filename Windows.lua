@@ -70,7 +70,9 @@ local function look()
     -- On a full-height band (Classic 2.0) the icons stand inside frame and ring:
     -- a pixel smaller buttons give the title back its room.
     local button = not art.bannerHeight and lk.button > lk.icon + 3 and lk.button - 1 or nil
-    return setmetatable({ header = math.max(lk.header, BANNER_HEADER) + frame, titleDelta = 0,
+    local grow = ns.ThemeArt.FrameGrowth()
+    local header = art.frameInPadding and lk.header or math.max(lk.header, BANNER_HEADER) + grow
+    return setmetatable({ header = header, titleDelta = 0,
         titleDrop = (stripe + frame) / 2, button = button },
         { __index = lk })
 end
@@ -337,7 +339,7 @@ local function layoutBars(f, lk)
     local cfg = f.cfg
     local barH, spacing = S("barHeight"), S("barSpacing")
     -- Inside a material frame the bars stand its width further in.
-    local pad = S("padding") + ns.ThemeArt.FrameWidth()
+    local pad = S("padding") + ns.ThemeArt.FrameGrowth()
     local inner = cfg.width - 2 * pad
     local texture = Media.Path("statusbar", S("barTexture"))
     local nameStyle, valueStyle = Settings.TextStyle("name"), Settings.TextStyle("value")
@@ -382,7 +384,7 @@ local function layout(i)
     local barH, spacing = S("barHeight"), S("barSpacing")
     f:SetScale(cfg.scale / 100)
     f:SetWidth(cfg.width)
-    f:SetHeight(lk.header + 2 * S("padding") + ns.ThemeArt.FrameWidth() + cfg.rows * barH + (cfg.rows - 1) * spacing)
+    f:SetHeight(lk.header + 2 * S("padding") + ns.ThemeArt.FrameGrowth() + cfg.rows * barH + (cfg.rows - 1) * spacing)
     if not f.moving then place(f) end
     layoutHeader(f, lk)
     layoutBars(f, lk)
@@ -765,7 +767,7 @@ end
 local function rowsFor(height)
     local lk = look()
     local barH, spacing = S("barHeight"), S("barSpacing")
-    local rows = math.floor((height - lk.header - 2 * S("padding") - ns.ThemeArt.FrameWidth() + spacing)
+    local rows = math.floor((height - lk.header - 2 * S("padding") - ns.ThemeArt.FrameGrowth() + spacing)
         / (barH + spacing) + 1e-6)
     return math.max(ROWS_RANGE[1], math.min(ROWS_RANGE[2], rows))
 end
@@ -774,7 +776,7 @@ local function heightFor(rows)
     local lk = look()
     local barH, spacing = S("barHeight"), S("barSpacing")
     -- The bottom of a material frame below the bars (its top is in the header).
-    return lk.header + 2 * S("padding") + ns.ThemeArt.FrameWidth() + rows * barH + (rows - 1) * spacing
+    return lk.header + 2 * S("padding") + ns.ThemeArt.FrameGrowth() + rows * barH + (rows - 1) * spacing
 end
 
 -- The corner arrows (Resize.lua): live size in layout(), one write on the drop.

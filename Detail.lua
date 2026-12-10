@@ -169,13 +169,13 @@ end
 local function heightFor(rows)
     local lk = Windows.Look()
     local barH, spacing = S("barHeight"), S("barSpacing")
-    return lk.header + 2 * S("padding") + ns.ThemeArt.FrameWidth() + rows * barH + (rows - 1) * spacing
+    return lk.header + 2 * S("padding") + ns.ThemeArt.FrameGrowth() + rows * barH + (rows - 1) * spacing
 end
 
 local function rowsFor(height)
     local lk = Windows.Look()
     local barH, spacing = S("barHeight"), S("barSpacing")
-    return math.floor((height - lk.header - 2 * S("padding") - ns.ThemeArt.FrameWidth() + spacing)
+    return math.floor((height - lk.header - 2 * S("padding") - ns.ThemeArt.FrameGrowth() + spacing)
         / (barH + spacing) + 1e-6)
 end
 
@@ -211,7 +211,7 @@ end
 
 local function layoutRows(f, lk, count, width)
     local barH, spacing, pad = S("barHeight"), S("barSpacing"), S("padding")
-    local side = pad + ns.ThemeArt.FrameWidth()   -- inside a material frame
+    local side = pad + ns.ThemeArt.FrameGrowth()   -- inside a material frame
     local inner = width - 2 * side
     local barWidth = inner - barH - ICON_GAP
     local texture = Media.Path("statusbar", S("barTexture"))
