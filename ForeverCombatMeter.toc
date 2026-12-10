@@ -38,6 +38,7 @@ Windows.lua
 Detail.lua
 Report.lua
 Blizzard.lua
+Options\GoldArt.lua
 Options\Style.lua
 Options\Widgets.lua
 Options\Window.lua
