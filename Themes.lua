@@ -147,6 +147,18 @@ Themes.SPECS = Lib.Specs({
             shadowSize = 8, headerColor = { 0.95, 0.76, 0.19 } },
         art = { ornamentSize = 8, ornamentInset = 0, bannerHeight = 5, line = { 0.72, 0.45, 0.2, 0.6 } },
     },
+    -- Classic 2.0: the gold options windows' look. Slate in a band of hammered
+    -- gold with gold corner brackets, the title on a slate band, gold title
+    -- over light rows. Its icons are embossed gold of their own (Media.Icon),
+    -- drawn untinted (ThemeArt.IconColor); the grip keeps the accent.
+    CLASSIC2 = {
+        bar = "FCM Classic2",
+        look = { borderStyle = "FLAT", borderSize = 1, borderColor = Lib.THEMES.CLASSIC2.rim, cornerRadius = 0,
+            bgMode = "SOLID", bgColor = { 0, 0, 0 }, bgAlpha = 0, shadowEnabled = true, shadowAlpha = 60,
+            shadowSize = 8, headerColor = { 1, 0.82, 0 }, nameColor = { 0.96, 0.93, 0.86 },
+            valueColor = { 0.96, 0.93, 0.86 } },
+        art = { ornamentSize = 12, ornamentInset = 0, line = { 0.55, 0.4, 0.16, 0.6 } },
+    },
 }, true) -- the HD themes too, each from its base theme's part here
 -- Glass HD is there to show its glass: the dark fill over it at 60 % (Glass: 90 %).
 Themes.SPECS.GLASS_HD.look.bgAlpha = 60

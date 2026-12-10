@@ -88,7 +88,8 @@ return function(ns, M, check, section)
     Themes.Switch("CLASSIC")
     M.locale = "enUS"
     for id, spec in pairs(Themes.SPECS) do
-        if spec.font then
+        -- Classic 2.0 writes in the client's own Friz Quadrata: nothing to ship.
+        if spec.font and spec.font ~= "Friz Quadrata" then
             check(id .. ": font shipped", ns.Media.FontPath(spec.font) ~= ns.Media.DEFAULT.font, true)
             check(id .. ": bar texture known", ns.Media.Path("statusbar", spec.bar) ~= ns.Media.DEFAULT.statusbar, true)
             local flag = spec.outline or "OUTLINE"
@@ -100,7 +101,7 @@ return function(ns, M, check, section)
             check(id .. ": named in the list", ns.L["THEME_" .. id] ~= "THEME_" .. id, true)
         end
     end
-    check("every theme listed", #LibForeverThemes.SpecIds(Themes.SPECS), 20)
+    check("every theme listed", #LibForeverThemes.SpecIds(Themes.SPECS), 21)
     -- HD: each theme on its base's part, its own backdrop, named in every language.
     for _, id in ipairs(LibForeverThemes.SpecIds(Themes.SPECS)) do
         local base = LibForeverThemes.BaseTheme(id)
@@ -122,7 +123,7 @@ return function(ns, M, check, section)
     local BODY = { WOOD = "Friz Quadrata", TECH = "Space Grotesk", RUNESTONE = "Marcellus", PIXEL = "VT323",
         PARCHMENT = "Friz Quadrata", FROST = "Julius Sans One", GLASS = "Friz Quadrata", COMIC = "Friz Quadrata",
         SWISS = "Inter Tight", CONSOLE = "IBM Plex Sans Condensed Bold", PITWALL = "Titillium Web SemiBold",
-        GOBLIN = "Rubik Medium" }
+        GOBLIN = "Rubik Medium", CLASSIC2 = "Friz Quadrata" }
     for id, body in pairs(BODY) do
         Themes.Switch(id)
         Themes.Reset()   -- FROST is stored from the koKR run above
@@ -336,7 +337,7 @@ return function(ns, M, check, section)
         WOOD = "GOLD", TECH = "0.25/0.88/0.94/0.9", PARCHMENT = "0.29/0.2/0.12/1", RUNESTONE = "0.1/0.1/0.12/1",
         GLASS = "0.07/0.06/0.05/1", COMIC = "0.07/0.07/0.07/1", FROST = "0.86/0.96/1/0.8", PIXEL = "1/0.95/0.91/1",
         SWISS = "0.165/0.165/0.165/1", CONSOLE = "0.306/0.929/0.69/1", PITWALL = "0.043/0.047/0.055/1",
-        GOBLIN = "0.23/0.11/0.05/1",
+        GOBLIN = "0.23/0.11/0.05/1", CLASSIC2 = "0.55/0.4/0.16/1",
     }
     local RING_OVERRIDES = { CONSOLE = { AMBER = "1/0.69/0/1", PHOSPHOR = "0.224/1/0.078/1",
         VIOLET = "0.627/0.471/1/1" }, PIXEL = { HANDHELD = "0.784/0.941/0.439/1" } }
@@ -372,7 +373,8 @@ return function(ns, M, check, section)
     for _, c in ipairs(ns.Window.PAGES[1].rows()[3].choices()) do listed[#listed + 1] = c.value end
     check("new: in the options' list, appended", table.concat(listed, " ", 10, 12), "SWISS CONSOLE PITWALL")
     check("framed: in the options' list, appended", listed[13], "GOBLIN")
-    check("HD: not in the options' list (colours of their base)", listed[14], nil)
+    check("classic 2.0: in the options' list, appended", listed[14], "CLASSIC2")
+    check("HD: not in the options' list (colours of their base)", listed[15], nil)
     check("glass HD: lighter fill to show the glass", Themes.SPECS.GLASS_HD.look.bgAlpha .. "/"
         .. Themes.SPECS.GLASS.look.bgAlpha, "60/90")
     Themes.Switch("SWISS")
@@ -488,6 +490,60 @@ return function(ns, M, check, section)
     check("goblin: the breakdown with its strip and frame too", panel.themeBox.banner:IsShown()
         and panel.themeBox.frame[1]:IsShown(), true)
     panel:Hide()
+    -- Classic 2.0 (LibForeverThemes 14): Goblin's frame and corners, the slate
+    -- title band stretched over the whole header, the theme's own icons.
+    Themes.Switch("CLASSIC2")
+    local inset2 = ns.Border.Extent({ style = S("borderStyle"), size = S("borderSize") }) + 6
+    check("classic 2.0: fonts", S("headerFont") .. "/" .. S("nameFont") .. "/" .. S("valueFont"),
+        "Friz Quadrata/Friz Quadrata/Friz Quadrata")
+    -- Stored gold; drawn in the library's GOLD accent, as every colour's accent paints the title.
+    check("classic 2.0: gold title over light rows", table.concat(S("headerColor"), "/") .. " " .. title() .. " "
+        .. table.concat(S("nameColor"), "/"), "1/0.82/0 1/0.82/0.4 0.96/0.93/0.86")
+    check("classic 2.0: hairline gold rim, square", ring() .. " " .. S("borderSize") .. " " .. S("cornerRadius"),
+        "0.55/0.4/0.16 1 0")
+    check("classic 2.0: its bar", S("barTexture") .. " " .. file({ _texture = ns.Media.Path("statusbar", S("barTexture")) }),
+        "FCM Classic2 Classic2Bar")
+    check("classic 2.0: slate backdrop, untinted", back() .. " " .. vertex(), "Classic2Back 1/1/1/1")
+    check("classic 2.0: gold frame 6 wide inside the edge", box.frame[1]:IsShown() and file(box.frame[1]) .. " "
+        .. box.frame[1]._points.BOTTOMRIGHT[4], "Classic2Frame -6")
+    check("classic 2.0: banner stretched over the header inside the ring", file(box.banner) .. " " .. box.banner._h
+        .. " " .. tostring(box.banner:GetHorizTile()), "Classic2Banner " .. (f.header:GetHeight() - inset2) .. " false")
+    check("classic 2.0: no banner ends", box.ends[1]:IsShown(), false)
+    -- The gold icons fill their square: the last one stays clear of the frame.
+    check("classic 2.0: icons inside frame and ring", f.header.buttons.menu._points.RIGHT[3], -inset2)
+    local corners = 0
+    for _, o in ipairs(box.ornaments) do
+        if o:IsShown() and file(o) == "Classic2Corner" and o._w == 12 then corners = corners + 1 end
+    end
+    check("classic 2.0: four gold corners, 12", corners, 4)
+    local buttons = f.header.buttons
+    check("classic 2.0: its own icons", file(gear.icon) .. " " .. file(buttons.session.icon) .. " "
+        .. file(buttons.lock.icon), "Classic2IconGear.tga Classic2IconSession.tga Classic2IconUnlock.tga")
+    check("classic 2.0: icons untinted grey", icon3(gear.icon) .. " " .. icon3(buttons.lock.icon), "0.85/0.85/0.85 0.85/0.85/0.85")
+    gear:GetScript("OnEnter")(gear)
+    check("classic 2.0: hovered white", icon3(gear.icon), "1/1/1")
+    gear:GetScript("OnLeave")(gear)
+    check("classic 2.0: our grip in the accent", f.header.grip:IsShown() and file(f.header.grip) .. " " .. icon3(f.header.grip),
+        "IconGrip.tga 1/0.82/0.4")
+    ns.Detail.Open(1, { name = "Testfigur", class = "MAGE", isLocalPlayer = true })
+    check("classic 2.0: the breakdown's close inside frame and ring", panel.close._points.RIGHT[3], -inset2)
+    check("classic 2.0: the breakdown's title past frame and ring", panel.header.title._points.LEFT[3], inset2 + 1)
+    Settings.Set("style", "COMPACT")
+    check("classic 2.0 compact: title past frame and ring", f.header.title._points.LEFT[3] .. " "
+        .. panel.header.title._points.LEFT[3], (inset2 + 1) .. " " .. (inset2 + 1))
+    Settings.Set("style", "FOREVER")
+    check("classic 2.0: the breakdown's lock its own too", file(panel.lock.icon) .. " " .. icon3(panel.lock.icon)
+        .. " " .. tostring(panel.themeBox.banner:IsShown()), "Classic2IconUnlock.tga 0.85/0.85/0.85 true")
+    panel:Hide()
+    for code, strings in pairs(ns.Locales) do
+        check(code .. ": classic 2.0 named", strings.THEME_CLASSIC2 ~= nil and strings.THEME_COLOR_CLASSIC2_GOLD ~= nil, true)
+    end
+    check("classic 2.0 names", ns.Locales.deDE.THEME_CLASSIC2 .. "/" .. ns.Locales.esES.THEME_CLASSIC2 .. "/"
+        .. ns.Locales.frFR.THEME_CLASSIC2 .. "/" .. ns.Locales.esES.THEME_COLOR_CLASSIC2_GOLD,
+        "Klassisch 2.0/Clásico 2.0/Classique 2.0/Oro")
+    Themes.Switch("CLASSIC")
+    check("Classic after it: our icons in their own colour again", file(gear.icon) .. " " .. file(buttons.lock.icon)
+        .. " " .. gear.icon._vertex[1], "IconGear.tga IconUnlock.tga 0.73")
     Themes.Switch("SWISS")
     check("swiss after them: no frame, no banner", box.frame[1]:IsShown() or box.banner:IsShown()
         or box.ends[1]:IsShown(), false)

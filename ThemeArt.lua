@@ -143,12 +143,14 @@ local function bannerHeight(art, header, inset)
 end
 
 -- How far in from the header's sides its contents start to clear the
--- banner's ends (the ring's inset with them); 0 without ends.
+-- banner's ends (the ring's inset with them); a full-height banner without
+-- ends (Classic 2.0) keeps them on it, inside frame and ring; 0 otherwise.
 function ThemeArt.BannerEnd(header)
     local art = ns.Themes.Spec(ns.Settings.Get("theme")).art
-    if not (art and art.banner and art.bannerEnd) then return 0 end
+    if not (art and art.banner) or (art.bannerHeight and not art.bannerEnd) then return 0 end
     local inset = ns.Border.Extent({ style = ns.Settings.Get("borderStyle"), size = ns.Settings.Get("borderSize") })
         + ThemeArt.FrameWidth()
+    if not art.bannerEnd then return inset end
     return inset + math.floor(bannerHeight(art, header, inset) * BANNER_END + 0.5)
 end
 
@@ -205,6 +207,8 @@ end
 function ThemeArt.TitleIndent(header)
     local art = ns.Themes.Spec(ns.Settings.Get("theme")).art
     if art and art.banner and art.bannerEnd then return ThemeArt.BannerEnd(header) end
+    -- On a full-height banner without ends (Classic 2.0) a pixel past frame and ring, also in COMPACT.
+    if art and art.banner and not art.bannerHeight then return ThemeArt.BannerEnd(header) + 1 end
     if not (art and art.wedge) then return 0 end
     local inset = ns.Border.Extent({ style = ns.Settings.Get("borderStyle"), size = ns.Settings.Get("borderSize") })
     local h, mid = header - inset, header / 2 - inset
@@ -227,11 +231,12 @@ end
 -- a dark comic paper the ink is light instead), under every other theme
 -- the colour's accent (Themes.IconAccent), under a hover half way to white
 -- as in every Forever addon (Lib.IconTones); CLASSIC color (the button's
--- usual one for its state).
+-- usual one for its state). A theme's own icon (themeIcon, Media.ThemeIcon)
+-- is coloured already: only grey and white.
 local LIGHT_IDLE, LIGHT_HOVER = { 0.85, 0.85, 0.85 }, { 1, 1, 1 }
 
-function ThemeArt.IconColor(color, hover)
-    if ns.Themes.DarkPaper() then return hover and LIGHT_HOVER or LIGHT_IDLE end
+function ThemeArt.IconColor(color, hover, themeIcon)
+    if themeIcon or ns.Themes.DarkPaper() then return hover and LIGHT_HOVER or LIGHT_IDLE end
     local spec = ns.Themes.Spec(ns.Settings.Get("theme"))
     if spec.iconColor then return hover and spec.iconHoverColor or spec.iconColor end
     local a = ns.Themes.IconAccent()

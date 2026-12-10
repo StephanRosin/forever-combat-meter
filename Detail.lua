@@ -260,8 +260,10 @@ local function layout(f, listCount)
     f.lock.icon:SetSize(lk.icon, lk.icon)
     f.lock:ClearAllPoints()
     f.lock:SetPoint("RIGHT", f.close, "LEFT", -1, 0)
-    f.lock.icon:SetTexture(Media.Icon(S("locked") and "Lock" or "Unlock"))
-    f.lock.icon:SetVertexColor(unpack(ns.ThemeArt.IconColor(S("locked") and IDLE or ACCENT)))
+    local lockIcon = S("locked") and "Lock" or "Unlock"
+    f.lock.icon:SetTexture(Media.Icon(lockIcon))
+    f.lock.icon:SetVertexColor(unpack(ns.ThemeArt.IconColor(S("locked") and IDLE or ACCENT, false,
+        Media.ThemeIcon(lockIcon))))
     f.close.label:SetTextColor(unpack(ns.ThemeArt.IconColor(IDLE)))
     h.title:ClearAllPoints()
     local indent = ns.ThemeArt.TitleIndent(lk.header)

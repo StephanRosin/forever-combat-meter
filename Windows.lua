@@ -242,7 +242,7 @@ end
 -- Look -----------------------------------------------------------------------------
 
 local function paint(button, color, hover)
-    color = ns.ThemeArt.IconColor(color, hover)
+    color = ns.ThemeArt.IconColor(color, hover, Media.ThemeIcon(button.iconName))
     button.icon:SetVertexColor(color[1], color[2], color[3])
 end
 
@@ -311,8 +311,12 @@ local function layoutHeader(f, lk)
         end
         button:Show()
     end
-    b.lock.icon:SetTexture(Media.Icon(cfg.locked and "Lock" or "Unlock"))
-    for _, button in pairs(b) do paint(button, buttonColor(button)) end
+    b.lock.iconName = cfg.locked and "Lock" or "Unlock"
+    -- The theme may draw its own icons (Media.Icon): set again on every look.
+    for _, button in pairs(b) do
+        button.icon:SetTexture(Media.Icon(button.iconName))
+        paint(button, buttonColor(button))
+    end
     local grip = ns.ThemeArt.IconColor(ACCENT)
     h.grip:SetVertexColor(grip[1], grip[2], grip[3])
     h.title:ClearAllPoints()
@@ -897,6 +901,7 @@ local function headerButton(f, icon, tip, onClick, active)
     local b = CreateFrame("Button", nil, f.header)
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetPoint("CENTER")
+    b.iconName = icon
     b.icon:SetTexture(Media.Icon(icon))
     b.active = active
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
