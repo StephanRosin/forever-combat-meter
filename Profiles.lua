@@ -18,7 +18,7 @@ local L = ns.L
 local DEFAULT = "Default"
 ns.DEFAULT_PROFILE = DEFAULT
 
-local ready = false
+local ready, fresh = false, false
 
 -- Deep copy. Profiles must not share sub tables, or a change to one would
 -- silently change the profile it was copied from.
@@ -33,6 +33,7 @@ local function Init()
     if ready then return end
     ready = true
 
+    fresh = ForeverCombatMeterProfiles == nil
     ForeverCombatMeterProfiles = ForeverCombatMeterProfiles or {}
     ForeverCombatMeterProfiles.profiles = ForeverCombatMeterProfiles.profiles or {}
     ForeverCombatMeterChar = ForeverCombatMeterChar or {}
@@ -46,6 +47,12 @@ local function Init()
     if not profiles[char.active] then
         profiles[char.active] = {}
     end
+end
+
+-- True when no settings were saved before this login (a fresh install).
+function ns.FreshInstall()
+    Init()
+    return fresh
 end
 
 -- The active profile's settings. Initialised lazily, so it does not matter

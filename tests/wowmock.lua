@@ -204,7 +204,11 @@ DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) M.chat[#M.chat + 1] = m end }
 SlashCmdList = {}
 UISpecialFrames = {}
 StaticPopupDialogs = {}
-function StaticPopup_Show(which, a) M.popups[#M.popups + 1] = { which = which, text = StaticPopupDialogs[which].text, arg = a } end
+function StaticPopup_Show(which, a)
+    if M.popupBlocked then return nil end
+    M.popups[#M.popups + 1] = { which = which, text = StaticPopupDialogs[which].text, arg = a }
+    return M.popups[#M.popups]
+end
 C_Timer = { After = function(_, fn) M.timers[#M.timers + 1] = fn end }
 function CreateColor(r, g, b, a) return { r = r, g = g, b = b, a = a } end
 InterfaceOptions_AddCategory = function(panel) M.registered[#M.registered + 1] = panel.name end

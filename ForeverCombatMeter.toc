@@ -25,6 +25,7 @@ Profiles.lua
 Settings.lua
 Share.lua
 Themes.lua
+News.lua
 Media.lua
 Position.lua
 Resize.lua

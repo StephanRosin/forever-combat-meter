@@ -5,7 +5,7 @@ M.validEvents = { ADDON_LOADED = true, PLAYER_LOGIN = true, PLAYER_ENTERING_WORL
     PLAYER_REGEN_ENABLED = true, GLOBAL_MOUSE_DOWN = true,
     PLAYER_TARGET_CHANGED = true, GROUP_ROSTER_UPDATE = true, DAMAGE_METER_CURRENT_SESSION_UPDATED = true,
     DAMAGE_METER_COMBAT_SESSION_UPDATED = true, DAMAGE_METER_RESET = true, ADDON_RESTRICTION_STATE_CHANGED = true,
-    PLAYER_REGEN_DISABLED = true, CVAR_UPDATE = true,
+    PLAYER_REGEN_DISABLED = true, CVAR_UPDATE = true, LOADING_SCREEN_DISABLED = true,
     UNIT_THREAT_LIST_UPDATE = true, UNIT_THREAT_SITUATION_UPDATE = true }
 local ROOT = ADDONDIR
 local ADDON = "ForeverCombatMeter"
@@ -2860,6 +2860,70 @@ for _, f in ipairs(tocFiles()) do
     for name in listing:gmatch("SETGLOBAL%s+%d+%s+[%-%d]*%s*; ([%w_]+)") do
         check(f .. " sets global " .. name, allowed[name] or false, true)
     end
+end
+
+section("Announcement: Classic 2.0")
+do
+    local News, Lib, L = ns.News, LibForeverThemes, ns.L
+    local function shown()
+        local n = 0
+        for _, popup in ipairs(M.popups) do
+            if popup.which == "FOREVERCOMBATMETER_NEWS" then n = n + 1 end
+        end
+        return n
+    end
+    local function loadingDone()
+        M.Fire("LOADING_SCREEN_DISABLED")
+        M.RunTimers()
+    end
+    local store = ns.AccountDB()
+    check("fixed key", News.VERSION, "classic2")
+    check("fresh install: noticed", ns.FreshInstall(), true)
+    check("fresh install: recorded", store.newsSeen, News.VERSION)
+    loadingDone()
+    check("fresh install: nothing shown", shown(), 0)
+    store.newsSeen = nil   -- an update: settings from before
+    M.state.combat = true
+    loadingDone()
+    check("update, in combat: waits", shown(), 0)
+    check("update, in combat: not recorded", store.newsSeen, nil)
+    M.state.combat = false
+    M.Fire("PLAYER_REGEN_ENABLED")
+    check("update: shown after combat", shown(), 1)
+    local popup = M.popups[#M.popups]
+    check("update: addon name, blank line, text", popup.text, L.ADDON_NAME .. "\n\n" .. L.NEWS_TEXT)
+    check("update: try button", StaticPopupDialogs.FOREVERCOMBATMETER_NEWS.button1, L.NEWS_TRY)
+    check("update: close button", StaticPopupDialogs.FOREVERCOMBATMETER_NEWS.button2 ~= nil, true)
+    check("update: recorded", store.newsSeen, News.VERSION)
+    loadingDone()
+    check("only once", shown(), 1)
+    store.newsSeen = nil
+    M.popupBlocked = true
+    loadingDone()
+    check("blocked popup: not recorded", store.newsSeen, nil)
+    M.popupBlocked = nil
+    loadingDone()
+    check("blocked popup: shown next time", shown(), 2)
+    for code, strings in pairs(ns.Locales) do
+        check(code .. ": news text", type(strings.NEWS_TEXT), "string")
+        check(code .. ": news text has no format codes", strings.NEWS_TEXT:find("%", 1, true), nil)
+        check(code .. ": try button named", type(strings.NEWS_TRY), "string")
+    end
+    -- Closing leaves the theme alone; "Try it" switches to Classic 2.0.
+    local before = ns.Themes.Current()
+    check("try: a theme other than Classic 2.0 first", before ~= "CLASSIC2", true)
+    check("close: nothing runs", StaticPopupDialogs.FOREVERCOMBATMETER_NEWS.OnCancel, nil)
+    StaticPopupDialogs.FOREVERCOMBATMETER_NEWS.OnAccept()
+    check("try: Classic 2.0", ns.Themes.Current(), "CLASSIC2")
+    ns.Themes.Switch(before)
+    -- Following the hub: its options open, the addon's own theme stays.
+    local opened = 0
+    Lib.SetHub({ Follows = function() return true end, OpenOptions = function() opened = opened + 1 end })
+    StaticPopupDialogs.FOREVERCOMBATMETER_NEWS.OnAccept()
+    check("hub: its options open", opened, 1)
+    check("hub: own theme unchanged", ns.Themes.Current(), before)
+    Lib.SetHub(nil)
+    M.RunTimers()
 end
 
 section("Nothing private, no CVars, no forbidden calls")
