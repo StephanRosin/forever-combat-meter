@@ -19,6 +19,7 @@ ns.GoldArt = {
     IconBars = { w = 57, h = 36, tw = 64, th = 64, l = 0, r = 0, t = 0, b = 0 },
     IconBlizzard = { w = 25, h = 36, tw = 32, th = 64, l = 0, r = 0, t = 0, b = 0 },
     IconBorder = { w = 36, h = 36, tw = 64, th = 64, l = 0, r = 0, t = 0, b = 0 },
+    IconBreakdown = { w = 36, h = 36, tw = 64, th = 64, l = 0, r = 0, t = 0, b = 0 },
     IconButtons = { w = 36, h = 36, tw = 64, th = 64, l = 0, r = 0, t = 0, b = 0 },
     IconColors = { w = 35, h = 36, tw = 64, th = 64, l = 0, r = 0, t = 0, b = 0 },
     IconCombat = { w = 35, h = 36, tw = 64, th = 64, l = 0, r = 0, t = 0, b = 0 },

@@ -644,6 +644,10 @@ local HEADER_KEYWORDS = {
     { "BAR", "IconBars" },
     { "MAP", "IconMap" },
     { "XP", "IconLevel" },
+    -- Later additions: only headers nothing above matches (no icon while an addon lacks the art).
+    { "DETAIL", "IconBreakdown" },
+    { "_AGE", "IconCastbar" },
+    { "COPY", "IconCopy" },
 }
 
 local function headerIcon(page, opt)
