@@ -873,6 +873,13 @@ local function paintNav()
         b.selectedArt:SetShown(selected)
         if b.icon then b.icon:SetAlpha(selected and 1 or 0.6) end   -- plain: a texture of ours
     end
+    -- The ornament only where the page list leaves room for it.
+    local ornament, lowest = nil, math.huge
+    for _, b in pairs(frame.navButtons) do
+        ornament = b:GetParent().ornament
+        if b:IsShown() then lowest = math.min(lowest, b:GetBottom() or lowest) end
+    end
+    if ornament then ornament:SetShown((ornament:GetTop() or 0) < lowest - 8) end
 end
 
 local function navButton(nav, page, y)
