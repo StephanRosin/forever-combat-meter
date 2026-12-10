@@ -587,6 +587,20 @@ end
 -- A section's icon: its own, else one matching a word of its label key,
 -- else its page's.
 local HEADER_KEYWORDS = {
+    { "HIDDEN", "IconHide" },
+    { "HIDE", "IconHide" },
+    { "VISIBILITY", "IconDisplay" },
+    { "SHOW", "IconDisplay" },
+    { "REPUTATION", "IconReputation" },
+    { "WHISPER", "IconWhisper" },
+    { "IGNORE", "IconIgnore" },
+    { "ADVANCED", "IconAdvanced" },
+    { "WEIGHTS", "IconWeights" },
+    { "MEMORY", "IconMemory" },
+    { "SEARCH", "IconSearch" },
+    { "BLIZZARD", "IconBlizzard" },
+    { "FOCUS", "IconFocus" },
+    { "TASK", "IconQuest" },
     { "PROFILE", "IconProfiles" },
     { "MINIMAP", "IconMinimap" },
     { "THEME", "IconTheme" },
@@ -629,6 +643,7 @@ local HEADER_KEYWORDS = {
     { "LAYOUT", "IconLayout" },
     { "BAR", "IconBars" },
     { "MAP", "IconMap" },
+    { "XP", "IconLevel" },
 }
 
 local function headerIcon(page, opt)
