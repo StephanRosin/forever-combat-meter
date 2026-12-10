@@ -20,6 +20,10 @@ ThemeArt.LINE = { 0.78, 0.59, 0.13, 0.45 }
 -- The title's dark strip (COMPACT, art.darkTitle).
 local DARK = { 0, 0, 0, 0.35 }
 local DEFAULT_ORNAMENT_SIZE = 12
+-- From this height a window wears the theme's large corners (Classic 2.0's
+-- ornamentLarge) and has room for its watermark.
+local BIG_WINDOW = 120
+local MIN_WATERMARK = 60
 -- Ornaments keep their colour: the theme colours paint only the wedge.
 local WHITE = { 1, 1, 1, 1 }
 -- Above the header, the bars and their texts.
@@ -31,6 +35,8 @@ local function build(f)
     box:SetFrameLevel(math.max(f:GetFrameLevel() - 1, 0))
     box.back = box:CreateTexture(nil, "BACKGROUND", nil, 0)
     box.back:SetAllPoints(box)
+    -- Classic 2.0's faint filigree, over the backdrop and under everything else.
+    box.watermark = box:CreateTexture(nil, "BACKGROUND", nil, 1)
     box.clip = {}
     box.over = CreateFrame("Frame", nil, f)
     box.over:SetAllPoints(f)
@@ -61,11 +67,16 @@ end
 
 -- Ornaments sit in the window's corners (the ring's outer corners; with a
 -- frame its outer corners, `out` further out), art.ornamentInset further
--- in; mirrored per corner, never rotated.
+-- in; mirrored per corner, never rotated. A big window wears the theme's
+-- large corners (art.ornamentLarge), their arms as wide as the frame band.
 local function placeOrnaments(f, box, art, out)
     local wanted = {}
     for _, i in ipairs(art.ornament and art.corners or {}) do wanted[i] = true end
     local size, inset = art.ornamentSize or DEFAULT_ORNAMENT_SIZE, math.max(art.ornamentInset or 0, 0) - out
+    local file = art.ornament
+    if art.ornamentLarge and f:GetHeight() >= BIG_WINDOW then
+        file, size = art.ornamentLarge, math.floor(ThemeArt.FrameWidth() / art.ornamentLargeArm + 0.5)
+    end
     local c = art.ornamentColor or WHITE
     for i, piece in ipairs(box.ornaments) do
         piece:SetShown(wanted[i] == true)
@@ -76,12 +87,30 @@ local function placeOrnaments(f, box, art, out)
             piece:ClearAllPoints()
             piece:SetPoint(point, f, point, dx, dy)
             piece:SetSize(size, size)
-            piece:SetTexture(Lib.Texture(art.ornament))
+            piece:SetTexture(Lib.Texture(file))
             local m = ns.Corners.COORDS[i]
             piece:SetTexCoord(m[1], m[2], m[3], m[4])
             piece:SetVertexColor(c[1], c[2], c[3], c[4])
         end
     end
+end
+
+-- The theme's faint filigree (art.watermark) low in the empty part of a big
+-- window that asks for it (f.themeWatermark: the meter windows), at most
+-- 70 % of its width, 180 and what fits under the header.
+local function placeWatermark(f, box, art, inset)
+    local mark = box.watermark
+    local room = f.header and f:GetHeight() - inset - f.header:GetHeight() - 24 or 0
+    local size = math.floor(math.min((f:GetWidth() - 2 * inset) * 0.7, 180, room))
+    local shown = art.watermark ~= nil and f.themeWatermark == true and f:GetHeight() >= BIG_WINDOW
+        and size >= MIN_WATERMARK
+    mark:SetShown(shown)
+    if not shown then return end
+    mark:ClearAllPoints()
+    mark:SetPoint("BOTTOM", box, "BOTTOM", 0, 12)
+    mark:SetSize(size, size)
+    mark:SetTexture(Lib.Texture(art.watermark))
+    mark:SetVertexColor(1, 1, 1, art.watermarkAlpha or 1)
 end
 
 -- Swiss's rule along the top (the library's rule, ruleSize thick).
@@ -280,6 +309,7 @@ function ThemeArt.Style(f, spec, radius, extent, padding)
     placeOrnaments(f, box, art, 0)
     placeBanner(f, box, art, inset)
     placeBand(box, art)
+    placeWatermark(f, box, art, inset)
     placeWedge(f, box, art, extent)
     if f.header then styleHeader(f.header, art) end
     return box

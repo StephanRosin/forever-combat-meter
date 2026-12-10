@@ -364,6 +364,7 @@ local function create()
     f.bg = f:CreateTexture(nil, "BACKGROUND")
     f.bg:SetAllPoints()
     f.clip = {}
+    f.themeWatermark = true   -- the faint filigree low in the empty part (ThemeArt)
     createHeader(f)
     f.body = CreateFrame("Frame", nil, f)
     f.body:SetPoint("TOPLEFT", f.header, "BOTTOMLEFT", 0, 0)

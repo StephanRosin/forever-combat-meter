@@ -67,8 +67,11 @@ local function look()
     if not (art and art.banner) then return lk end
     -- A material frame inside the window's edge: the header taller by its width.
     local stripe, frame = art.bannerHeight or 0, ns.ThemeArt.FrameWidth()
+    -- On a full-height band (Classic 2.0) the icons stand inside frame and ring:
+    -- a pixel smaller buttons give the title back its room.
+    local button = not art.bannerHeight and lk.button > lk.icon + 3 and lk.button - 1 or nil
     return setmetatable({ header = math.max(lk.header, BANNER_HEADER) + frame, titleDelta = 0,
-        titleDrop = (stripe + frame) / 2 },
+        titleDrop = (stripe + frame) / 2, button = button },
         { __index = lk })
 end
 
@@ -1068,6 +1071,7 @@ function Windows.Create(i)
         rows = function() return f.cfg.rows end,
     }, { __index = resizeSpec })
     ns.Resize.Attach(f, spec)
+    f.themeWatermark = true   -- the faint filigree low in the empty part (ThemeArt)
     frames[i] = f
     layout(i)
     return f

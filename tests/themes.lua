@@ -496,9 +496,9 @@ return function(ns, M, check, section)
     local inset2 = ns.Border.Extent({ style = S("borderStyle"), size = S("borderSize") }) + 6
     check("classic 2.0: fonts", S("headerFont") .. "/" .. S("nameFont") .. "/" .. S("valueFont"),
         "Friz Quadrata/Friz Quadrata/Friz Quadrata")
-    -- Stored gold; drawn in the library's GOLD accent, as every colour's accent paints the title.
+    -- Stored gold; drawn in the library's GOLD accent (the game's gold), as every colour's accent paints the title.
     check("classic 2.0: gold title over light rows", table.concat(S("headerColor"), "/") .. " " .. title() .. " "
-        .. table.concat(S("nameColor"), "/"), "1/0.82/0 1/0.82/0.4 0.96/0.93/0.86")
+        .. table.concat(S("nameColor"), "/"), "1/0.82/0 1/0.82/0 0.96/0.93/0.86")
     check("classic 2.0: hairline gold rim, square", ring() .. " " .. S("borderSize") .. " " .. S("cornerRadius"),
         "0.55/0.4/0.16 1 0")
     check("classic 2.0: its bar", S("barTexture") .. " " .. file({ _texture = ns.Media.Path("statusbar", S("barTexture")) }),
@@ -511,11 +511,24 @@ return function(ns, M, check, section)
     check("classic 2.0: no banner ends", box.ends[1]:IsShown(), false)
     -- The gold icons fill their square: the last one stays clear of the frame.
     check("classic 2.0: icons inside frame and ring", f.header.buttons.menu._points.RIGHT[3], -inset2)
-    local corners = 0
-    for _, o in ipairs(box.ornaments) do
-        if o:IsShown() and file(o) == "Classic2Corner" and o._w == 12 then corners = corners + 1 end
+    -- A big window wears the options window's own corners, their arms as wide as the frame band.
+    local function corners(name, size)
+        local n = 0
+        for _, o in ipairs(box.ornaments) do
+            if o:IsShown() and file(o) == name and o._w == size then n = n + 1 end
+        end
+        return n
     end
-    check("classic 2.0: four gold corners, 12", corners, 4)
+    check("classic 2.0: four large corners, 22", corners("Classic2CornerLarge", 22), 4)
+    check("classic 2.0: faint filigree low in the window", box.watermark:IsShown() and file(box.watermark) .. " "
+        .. box.watermark._vertex[4], "Classic2Watermark 0.35")
+    -- A pixel smaller buttons keep the title whole at the default width.
+    check("classic 2.0: buttons 15", f.header.buttons.menu:GetWidth(), 15)
+    local rows = ns.Windows.Config(1).rows
+    ns.Windows.SetConfig(1, { rows = 2 })
+    check("classic 2.0: a small window keeps the small corners, no filigree",
+        corners("Classic2Corner", 12) .. " " .. tostring(box.watermark:IsShown()), "4 false")
+    ns.Windows.SetConfig(1, { rows = rows })
     local buttons = f.header.buttons
     check("classic 2.0: its own icons", file(gear.icon) .. " " .. file(buttons.session.icon) .. " "
         .. file(buttons.lock.icon), "Classic2IconGear.tga Classic2IconSession.tga Classic2IconUnlock.tga")
@@ -524,10 +537,11 @@ return function(ns, M, check, section)
     check("classic 2.0: hovered white", icon3(gear.icon), "1/1/1")
     gear:GetScript("OnLeave")(gear)
     check("classic 2.0: our grip in the accent", f.header.grip:IsShown() and file(f.header.grip) .. " " .. icon3(f.header.grip),
-        "IconGrip.tga 1/0.82/0.4")
+        "IconGrip.tga 1/0.82/0")
     ns.Detail.Open(1, { name = "Testfigur", class = "MAGE", isLocalPlayer = true })
     check("classic 2.0: the breakdown's close inside frame and ring", panel.close._points.RIGHT[3], -inset2)
     check("classic 2.0: the breakdown's title past frame and ring", panel.header.title._points.LEFT[3], inset2 + 1)
+    check("classic 2.0: the breakdown's large corners", file(panel.themeBox.ornaments[1]), "Classic2CornerLarge")
     Settings.Set("style", "COMPACT")
     check("classic 2.0 compact: title past frame and ring", f.header.title._points.LEFT[3] .. " "
         .. panel.header.title._points.LEFT[3], (inset2 + 1) .. " " .. (inset2 + 1))
@@ -545,8 +559,12 @@ return function(ns, M, check, section)
     check("Classic after it: our icons in their own colour again", file(gear.icon) .. " " .. file(buttons.lock.icon)
         .. " " .. gear.icon._vertex[1], "IconGear.tga IconUnlock.tga 0.73")
     Themes.Switch("SWISS")
-    check("swiss after them: no frame, no banner", box.frame[1]:IsShown() or box.banner:IsShown()
-        or box.ends[1]:IsShown(), false)
+    check("swiss after them: no frame, no banner, no filigree", box.frame[1]:IsShown() or box.banner:IsShown()
+        or box.ends[1]:IsShown() or box.watermark:IsShown(), false)
+    Themes.Switch("GOBLIN")
+    check("goblin after them: its own corners, no filigree, buttons 16", file(box.ornaments[1]) .. " "
+        .. box.ornaments[1]._w .. " " .. tostring(box.watermark:IsShown()) .. " " .. f.header.buttons.menu:GetWidth(),
+        "Rivet 8 false 16")
     Themes.Switch("CLASSIC")
 
     section("Themes: combat, profile, export")
