@@ -897,6 +897,9 @@ local function navButton(nav, page, y)
     if page.icon then   -- plain: an art name from PAGES
         b.icon = Style.Image(b, page.icon, "ARTWORK", NAV_ICON, NAV_ICON)
         b.icon:SetPoint("RIGHT", b, "RIGHT", -INSET, 0)
+        b.text:SetPoint("RIGHT", b.icon, "LEFT", -4, 0)
+        b.text:SetJustifyH("LEFT")
+        b.text:SetWordWrap(false)
     end
     b:SetScript("OnEnter", function(self) self.hover:Show() end)
     b:SetScript("OnLeave", function(self) self.hover:Hide() end)
