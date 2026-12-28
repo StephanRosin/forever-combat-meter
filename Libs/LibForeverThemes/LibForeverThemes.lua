@@ -20,7 +20,7 @@ Not to be confused with _G.ForeverThemes: that is the registry of the
 addons for the cross-addon theme menu (Lib.Register fills it).
 ---------------------------------------------------------------------------]]
 local FOLDER = ...
-local MINOR = 15
+local MINOR = 16
 
 local shared = _G.LibForeverThemes
 -- `or 0`: a copy before MINOR 3 could throw half way and leave no MINOR.
@@ -782,6 +782,12 @@ local TEXTS = {
         HUB_MISSING = "Réglez tous les addons Forever d’un coup : Forever Themes",
         HUB_LINK = "Lien de téléchargement",
         HUB_COPY = "Copiez le lien (Ctrl+C) et ouvrez-le dans votre navigateur :" },
+    zhCN = { HUB_FOLLOWS = "跟随 Forever Themes", HUB_OPEN = "打开 Forever Themes",
+        HUB_MISSING = "使用 Forever Themes 统一设置所有 Forever 插件的主题", HUB_LINK = "下载链接",
+        HUB_COPY = "复制链接（Ctrl+C）并在浏览器中打开：" },
+    zhTW = { HUB_FOLLOWS = "跟隨 Forever Themes", HUB_OPEN = "開啟 Forever Themes",
+        HUB_MISSING = "使用 Forever Themes 統一設定所有 Forever 插件的主題", HUB_LINK = "下載連結",
+        HUB_COPY = "複製連結（Ctrl+C）並在瀏覽器中開啟：" },
     koKR = { HUB_FOLLOWS = "Forever Themes를 따름", HUB_OPEN = "Forever Themes 열기",
         HUB_MISSING = "모든 Forever 애드온을 한 번에: Forever Themes", HUB_LINK = "다운로드 링크",
         HUB_COPY = "링크를 복사(Ctrl+C)해 브라우저에서 여세요:" },
