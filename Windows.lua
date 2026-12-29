@@ -54,6 +54,7 @@ local POINTS = { CENTER = true, TOP = true, BOTTOM = true, LEFT = true, RIGHT = 
 local frames, state = {}, {}
 local ready = false
 local hiddenAll = false   -- /fcm toggle; for this session only
+local muted = false       -- by the suite (Suite.lua); for this session only
 local tickWait, burstLeft = 0, 0
 local fontKey
 
@@ -687,7 +688,7 @@ end
 -- The warning runs without a threat window too: in combat with an
 -- attackable target.
 local function wantsWarning()
-    return S("threatWarn") and InCombatLockdown() and UnitExists("target") and UnitCanAttack("player", "target")
+    return not muted and S("threatWarn") and InCombatLockdown() and UnitExists("target") and UnitCanAttack("player", "target")
 end
 
 local function threatValues(row)
@@ -1086,7 +1087,7 @@ local function sync()
     for i = 1, MAX_WINDOWS do
         if i <= count then
             Windows.Create(i)
-            frames[i]:SetShown(not hiddenAll)
+            frames[i]:SetShown(not hiddenAll and not muted)
         elseif frames[i] then
             frames[i]:Hide()
         end
@@ -1099,6 +1100,12 @@ function Windows.ToggleHidden()
     hiddenAll = not hiddenAll
     sync()
     return not hiddenAll
+end
+
+-- For the suite (Suite.lua): off or on again until the next loading.
+function Windows.Mute(on)
+    muted = on
+    sync()
 end
 
 -- Public actions --------------------------------------------------------------------
